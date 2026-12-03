@@ -34,6 +34,14 @@ const currentYear = new Date().getFullYear();
   const monthName = lastDay.toLocaleString('default', { month: 'short' });
   const formattedDate = `${day}${getDaySuffix(day)} of ${monthName} ${year}`;
 
+  // Nexa offers end early this month; after this date, Nexa falls back to month-end.
+  const nexaValidTill = new Date(2026, 11, 13, 23, 59, 59); // 13 Dec 2026
+  const nexaDate =
+    now <= nexaValidTill
+      ? `13${getDaySuffix(13)} of Dec 2026`
+      : formattedDate;
+  const isNexa = (link: string) => link.startsWith('/nexa/');
+
   function getDaySuffix(day: number) {
     if (day >= 11 && day <= 13) return 'th';
     switch (day % 10) {
@@ -160,7 +168,10 @@ const currentYear = new Date().getFullYear();
                       </p>
                       <p className='flex gap-1 mt-1 text-xs xl:text-sm justify-center'>
                         <FaRegCalendarCheck />
-                        <span>Valid Till: {formattedDate}</span>
+                        <span>
+                          Valid Till:{' '}
+                          {isNexa(offer.link) ? nexaDate : formattedDate}
+                        </span>
                       </p>
                     </div>
                     <div className='flex items-center justify-center gap-4 pb-2 mx-4'>
@@ -192,8 +203,11 @@ const currentYear = new Date().getFullYear();
           {/* Terms and Conditions */}
           {filteredAndSortedData?.length > 0 && (
             <p className='pt-1 text-sm cont'>
-              Terms and Conditions Apply. These offers are valid till{' '}
-              {formattedDate}. Above offers include consumer, exchange,
+              Terms and Conditions Apply. Arena offers are valid till{' '}
+              {formattedDate}
+              {nexaDate !== formattedDate &&
+                ` and Nexa offers are valid till ${nexaDate}`}
+              . Above offers include consumer, exchange,
               institutional, and rural offers.
             </p>
           )}
